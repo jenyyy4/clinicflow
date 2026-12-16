@@ -44,7 +44,7 @@ These were found and fixed in the shared backend/frontend Dockerfiles and depend
 | `starlette 0.41.3` (via `fastapi 0.115.6`): 7 advisories, 16 records; `pytest 8.3.4`: 1 advisory (**pip-audit**) | bumped every pin: fastapi 0.142.2, starlette 1.7.0, uvicorn 0.54.0, SQLAlchemy 2.1.3, psycopg 3.3.6, pydantic-settings 2.15.0, alembic 1.20.0, pytest 9.1.1; test/lint deps moved to `requirements-dev.txt` |
 | Wildcard CORS `allow_origins=["*"]` (**semgrep** `python.fastapi.security.wildcard-cors`) | origins now come from the `CORS_ORIGINS` setting (default: localhost:3000 and :5173); methods and headers narrowed; a test covers it |
 | Frontend `package.json` used `"latest"` for every dependency (no lockfile, not reproducible) | exact versions pinned, `package-lock.json` committed, the Dockerfile uses `npm ci` |
-| Frontend image ran nginx as **root** (**semgrep** `dockerfile.security.missing-user`) | runtime is `nginxinc/nginx-unprivileged:1.30-alpine`, uid 101, port 8080 |
+| Frontend image ran nginx as **root** (**semgrep** `dockerfile.security.missing-user`) | runtime is `alpine:3.24` + Alpine `nginx`, uid 101, port 8080 |
 | Backend on `python:3.12-slim` (Debian 13): **44 HIGH** OS CVEs, none fixable (**trivy**) | runtime switched to `python:3.12.15-alpine3.24`: **0** HIGH/CRITICAL, and the image went from 339 MB to 210 MB |
 | `pip 25.0.1` in the image: 6 MEDIUM/LOW CVEs (**trivy**) | pip is uninstalled from both the venv and the base layer of the runtime image (it's only needed at build time) |
 | `zlib 1.3.2-r0` in the nginx image: MEDIUM (**trivy**) | `apk upgrade --no-cache` in the runtime stage |

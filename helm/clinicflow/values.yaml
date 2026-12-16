@@ -42,7 +42,7 @@ frontend:
     tag: ""                 # defaults to .Chart.AppVersion
     pullPolicy: IfNotPresent
   replicaCount: 2           # >= 2 so a rolling update / node drain never drops the UI
-  containerPort: 8080       # nginx-unprivileged
+  containerPort: 8080       # unprivileged nginx
   service:
     port: 80
   resources:

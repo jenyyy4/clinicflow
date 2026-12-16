@@ -49,7 +49,7 @@ Environment: macOS on Apple Silicon, Docker Desktop (4 GB VM), minikube profile 
 | **M1** App | FastAPI `/health`; ≥4 REST endpoints; PostgreSQL table via Alembic; React UI calls the API; responsive | [`backend/app/`](backend/app/): 19 endpoints. [`alembic/versions/`](backend/alembic/versions/): 2 migrations, 3 tables. [`frontend/src/`](frontend/src/). Screenshots 02-07, 15-16 |
 | **M2** Tests | pytest passes; ≥5 tests over ≥3 endpoints; test DB, not prod; `pytest.ini`/`conftest.py` | **37 tests, 100% coverage**, SQLite test DB set in [`conftest.py`](backend/tests/conftest.py), [`pytest.ini`](backend/pytest.ini). Plus 5 frontend unit tests. Screenshots 10-12 |
 | **M3** Git | Public repo; meaningful commits; `.gitignore` for `.env`, `__pycache__`, `node_modules`, `.venv` | [`.gitignore`](.gitignore) plus per-app ignores. See [§5](#5-m3-git-and-github) |
-| **M4** Docker | Backend Dockerfile builds; multi-stage frontend (Node → Nginx); non-root; `docker compose up --build` runs all 3 | [`backend/Dockerfile`](backend/Dockerfile) (uid 10001), [`frontend/Dockerfile`](frontend/Dockerfile) (nginx-unprivileged, uid 101), [`docker-compose.yml`](docker-compose.yml). Screenshots 13, 17, 02 |
+| **M4** Docker | Backend Dockerfile builds; multi-stage frontend (Node → Nginx); non-root; `docker compose up --build` runs all 3 | [`backend/Dockerfile`](backend/Dockerfile) (uid 10001), [`frontend/Dockerfile`](frontend/Dockerfile) (Alpine nginx, uid 101), [`docker-compose.yml`](docker-compose.yml). Screenshots 13, 17, 02 |
 | **M5** CI/CD | Workflow on push to `main`; pytest gates; frontend build; both images; GHCR; SHA tags | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`cd.yml`](.github/workflows/cd.yml). [CI run 38900307935](https://github.com/jenyyy4/clinicflow/actions/runs/38900307935) (11/11 green), GHCR images tagged with the commit SHA, CD bot commit. Screenshots 100-108 |
 | **M6** Trivy | Trivy on both images in CI; fails on HIGH/CRITICAL; explain a CVE / clean result | `image-scan` job and [`security/trivy.yaml`](security/trivy.yaml). Explanation in [§8](#8-m6-devsecops-and-trivy). Screenshots 20-23, and 103 (Trivy in the CI run) |
 | **M7** Terraform | Valid HCL; init; plan; VPC with 2+ public subnets; EKS + node group; destroy; `tfvars.example` | [`terraform/`](terraform/): applied to **real AWS** (`ap-south-1`): plan **47 to add**, apply, VPC + subnets + EKS + node group in the AWS Console, then destroy. [`terraform.tfvars.example`](terraform/terraform.tfvars.example). Screenshots 38a-39 (real AWS) and 30-37 (Moto dry run) |
@@ -249,7 +249,7 @@ docker compose down -v               # stop and delete the DB volume
 | | backend | frontend |
 |---|---|---|
 | Build | multi-stage: deps into `/opt/venv` in a builder stage | multi-stage: `npm ci` + `vite build` on `node:24-alpine` → **nginx runtime** |
-| Runtime base | `python:3.12.15-alpine3.24` + `apk upgrade`, pip removed | `nginxinc/nginx-unprivileged:1.30-alpine` + `apk upgrade` |
+| Runtime base | `python:3.12.15-alpine3.24` + `apk upgrade`, pip removed | `alpine:3.24` + Alpine `nginx` (≥ 1.30.7) + `apk upgrade` |
 | User | **uid 10001** `appuser`, no shell | **uid 101**, listens on 8080 |
 | Start | `alembic upgrade head && exec uvicorn …` (PID 1 gets SIGTERM) | static files + `/api` reverse proxy, security headers, gzip |
 | Size | 210 MB | 91 MB |

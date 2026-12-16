@@ -14,7 +14,7 @@ helm/clinicflow/
     ├── secret.yaml       DB_USER / DB_PASSWORD (skipped when postgres.auth.existingSecret is set; `required` guard)
     ├── postgres.yaml     headless Service + StatefulSet + volumeClaimTemplate (postgres.enabled toggle)
     ├── backend.yaml      Deployment (+wait-for-db init, startup/liveness/readiness probes, checksum annotations) + Service "backend"
-    ├── frontend.yaml     Deployment (nginx-unprivileged :8080) + Service
+    ├── frontend.yaml     Deployment (unprivileged nginx :8080) + Service
     ├── ingress.yaml      /api -> backend, / -> frontend, optional TLS/annotations
     ├── hpa.yaml          autoscaling/v2 on CPU, scaleUp window 60s / scaleDown 120s (Deployment omits `replicas` when enabled)
     ├── servicemonitor.yaml / prometheusrule.yaml   only when the prometheus-operator CRDs exist
